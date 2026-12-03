@@ -3767,8 +3767,13 @@ $('resultBack').addEventListener('click', ()=>{ renderPick(); show('setup'); });
 $('redraw').addEventListener('click', ()=>{ renderPick(); track('haa_redraw',{cat:S.cat}); });
 
 function show(name){
-  const changed = S.step !== name;
+  const changed = S.step !== name, prev = S.step;
   S.step = name;
+  // 2026-12-03 どこでやめているかを測る（演じる・投票に進んだ数と、途中で設定に戻った数）
+  if (changed && typeof RESUMING !== 'undefined' && !RESUMING){
+    if (name === 'perform' || name === 'vote') track('haa_step_'+name, {players:S.players});
+    else if (name === 'setup' && (prev === 'deal' || prev === 'perform' || prev === 'vote')) track('haa_quit', {from:prev, players:S.players});
+  }
   if (changed) armGuard();
   ['setup','deal','perform','vote','result'].forEach(s=>{
     const el = $('step-'+s); if (el) el.classList.toggle('hidden', s!==name);
@@ -4755,6 +4760,7 @@ $('gViewOpen').addEventListener('click', ()=>{
 if (Q.get('cat') && THEMES[Q.get('cat')]) S.cat = Q.get('cat');
 renderCats();
 renderPick(Q.get('word') || '');
+if (Q.get('word')) track('haa_from_odai', {word:Q.get('word'), cat:Q.get('cat')||''});
 // 配信モードは前回の人数で始める（配信中に読み直しても4人に戻らない）。ふだんは4人から
 { let np = 4; if (document.body.classList.contains('stream')){ try { const v = +localStorage.getItem('haa-players'); if (v >= 1 && v <= 8) np = v; } catch(e){} } setPlayers(np); }
 if (Q.get('cat')) { try { history.replaceState(null, '', location.pathname + (Q.get('mode')==='stream' ? '?mode=stream' : '')); } catch(e){} }
