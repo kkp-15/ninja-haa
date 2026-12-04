@@ -282,6 +282,7 @@ TAIL = f'''<div class="ad-slot">
 (function(){{ try {{ (adsbygoogle = window.adsbygoogle || []).push({{}}); }} catch(e) {{}} }})();
 </script>
 <script>document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[data-ga]');if(!a)return;try{{if(typeof gtag==='function')gtag('event','haa_odai_link',{{to:a.dataset.ga}});}}catch(_){{}}}});</script>
+<script src="/af-track.js" defer></script>
 </body>
 </html>
 '''
