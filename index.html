@@ -764,6 +764,9 @@ body.stream .result-line{display:none!important}
 .season-line a{color:var(--orange-d);text-decoration:underline;display:inline-block;min-height:28px}
 body.stream .season-line{display:none!important}
 #postOnly .ad-slot{margin-top:24px}
+#resAd{margin:16px 0 20px}
+body:not(.at-result) #resAd,body.stream #resAd,body.veiling #resAd,body.gmode #resAd{display:none!important}
+@media(max-width:340px){#resAd{margin-left:-14px;margin-right:-14px}}
 .deal-card::before,.deal-card.done::after{white-space:nowrap}
 @media(max-width:340px){#postOnly .ad-slot{margin-left:-14px;margin-right:-14px}}
 @media(min-width:768px){main{min-height:0}#dock{position:static;margin:0 0 12px;background:none;border:0;padding:0}#dock>button{max-width:420px;margin:0 auto}}
@@ -1933,6 +1936,15 @@ body.stream .rec-link-row{display:none}
     <div class="res-main">
       <div id="resultBody"></div>
       <p class="cta-comment" id="ctaComment"></p>
+      <!-- 2026-12-17 結果の広告を答えのすぐ下へ（ユーザー承認）。以前は #postOnly の中（スマホで y=2,018・3画面目）で、
+           「もう1回遊ぶ」が下に固定されているので下まで見る人が少なかった。遊ぶ最中・配信・参加者画面・発表の前は出さない（CSS） -->
+      <div class="ad-slot" id="resAd">
+        <div class="ad-label">広告</div>
+        <ins class="adsbygoogle" style="display:block"
+             data-ad-client="ca-pub-1298304917726270"
+             data-ad-slot="2937937957"
+             data-ad-format="rectangle" data-full-width-responsive="false"></ins>
+      </div>
       <img class="win-pic" src="/img/shiba-win.webp" width="260" height="313" alt="柴犬の忍者" loading="lazy" decoding="async">
     </div>
     <div class="res-side">
@@ -1964,13 +1976,6 @@ body.stream .rec-link-row{display:none}
 <div class="post-only" id="postOnly">
   <!-- 2026-11-26 年末年始（11/15〜1/10）だけ、砦の読み物へ1行。#postOnly ごと配信モードでは出ない（下の kkpResultLine） -->
   <p class="result-line" id="resultLine" hidden><a href="https://kkpwebninja.com/blog/party/nenmatsu-game" target="_blank" rel="noopener">忘年会で盛り上がるゲーム5つ →</a></p>
-  <div class="ad-slot">
-    <div class="ad-label">広告</div>
-    <ins class="adsbygoogle" style="display:block"
-         data-ad-client="ca-pub-1298304917726270"
-         data-ad-slot="2937937957"
-         data-ad-format="rectangle" data-full-width-responsive="false"></ins>
-  </div>
 
   <div class="shop">
     <h3>もっと遊びたくなったら</h3>
@@ -3638,7 +3643,7 @@ function resultAdSeen(){
   const r = _raWait; if (!r) return;
   _raWait = null;
   if (_raIO){ _raIO.disconnect(); _raIO = null; }
-  let slot = document.querySelector('#postOnly .ad-slot ins'); if (!slot) return;
+  let slot = document.querySelector('#resAd ins'); if (!slot) return;
   const now = Date.now();
   if (_raLast && now - _raLast < RESULT_AD_MIN_GAP){ track('haa_result_ad_show',{round:r,reload:'skip'}); return; }
   if (slot.hasAttribute('data-adsbygoogle-status')){ const f = _raTpl.cloneNode(false); slot.replaceWith(f); slot = f; }
@@ -3653,7 +3658,7 @@ function pushResultAd(){
   _raKey = key;
   // 2026-11-24 ホーム画面に追加（ユーザー承認③A）：1回目の答え合わせのあとにだけ出す。閉じたら二度と出さない（配信・参加者画面では出さない＝上で戻る）
   try { const ib = document.getElementById('haaInstall'); if (ib && window.KKit && KKit.install){ if (typeof setDockH === 'function') setDockH(); KKit.install(ib, { key:'haa_install_dismissed' }); KKit.installReady(); } } catch(e){}
-  const ad = document.querySelector('#postOnly .ad-slot'); const slot = ad && ad.querySelector('ins'); if (!slot) return;
+  const ad = document.querySelector('#resAd'); const slot = ad && ad.querySelector('ins'); if (!slot) return;
   if (!_raTpl && !slot.hasAttribute('data-adsbygoogle-status')) _raTpl = slot.cloneNode(false);   // 未使用の状態を控えておく
   if (!_raTpl) return;
   resultAdStopWaiting();
@@ -4854,7 +4859,7 @@ if ($('dealRemoteBtn')) $('dealRemoteBtn').addEventListener('click', ()=>{
 });
 // 結果の下の広告が画面に入っている間は「ホーム画面に追加」の帯を隠す（帯が広告にかぶっていた）
 (function(){
-  const ad = document.querySelector('#postOnly .ad-slot');
+  const ad = document.querySelector('#resAd');
   if (!ad || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(es=>es.forEach(en=>document.body.classList.toggle('ad-in-view', en.isIntersecting))).observe(ad);
 })();
