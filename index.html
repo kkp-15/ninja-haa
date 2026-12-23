@@ -1297,6 +1297,14 @@ html body.stream.playing .deal-card .who,html body.stream.playing .deal-link,htm
 html body.stream .score .sr.top .sr-rk{color:#fff}
 /* 2026-11-24 主ボタンの文字は19px以上（白×オレンジでも大きな太字の見やすさの基準を満たす・ユーザー承認A） */
 body:not(.stream) .btn-primary{font-size:19px!important}
+/* 2026-12-24 回数を0に戻す（2回押し）。行の高さは変えず、押せる範囲だけ44pxに広げる */
+.cnt-reset{position:relative;appearance:none;background:none;border:0;border-radius:0;box-shadow:none;width:auto;min-height:0;margin:0;padding:0 .2rem;font:inherit;font-size:.875rem;font-weight:700;line-height:inherit;color:#a8501a;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+.cnt-reset::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:44px;transform:translateY(-50%)}
+.cnt-reset[data-ask]{color:#c0392b}
+.cnt-row{display:flex;align-items:center;gap:.6rem;margin:0 0 .7rem;font-size:.95rem;font-weight:700;text-align:left;column-span:all}
+.cnt-row[hidden]{display:none}
+.stats-bar:has(.cnt-reset){flex-wrap:wrap;gap:0 .6rem;overflow:visible}
+.stats-bar:has(.cnt-reset[data-ask]) :is(.sb-odai,.sb-r){display:none}
 </style>
 <link rel="stylesheet" href="/d4.css?v=20261030b">
 <!-- kkp-rel-d4:start -->
@@ -1759,6 +1767,7 @@ body.stream .rec-link-row{display:none}
 <!-- STEP 1 -->
 <section class="card" id="step-setup">
   <div class="stats-bar hidden" id="statsBar"></div>
+  <div class="cnt-row" id="roundRow" hidden></div>
   <!-- 2026-10-21 続きから（配信・オンラインだけ。再読み込み・ブラウザが落ちたあと。12時間・この端末の中だけ） -->
   <div id="haaResume" hidden></div><!-- 中は kit の KKit.resume が作る -->
   <!-- 配信モードだけ：はじめての方へ（最初の1回は開いておく。一度始めたら畳む。この端末にだけ覚える） -->
@@ -2496,10 +2505,10 @@ function saveStats(){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(STATS)
 function totalWords(){ return Object.values(THEMES).reduce((t,v)=>t+v.list.length,0); }
 function renderStats(){
   const box = $('statsBar'); if(!box) return;
-  document.body.classList.toggle('returning', STATS.plays >= 1);
-  if (STATS.plays < 1){ box.classList.add('hidden'); return; }
+  document.body.classList.toggle('returning', STATS.plays >= 1 || STATS.seen.length > 0);
+  if (STATS.plays < 1 && !STATS.seen.length){ box.classList.add('hidden'); return; }
   const total = totalWords();
-  box.innerHTML = '<b>'+STATS.plays+'</b> 回目'
+  box.innerHTML = '<span>これまで <b>'+STATS.plays+'</b> 回</span>' + (STATS.plays ? '<button type="button" class="cnt-reset" data-w="total">0に戻す</button>' : '')
     + '<span class="sb-r">お題 <b>'+STATS.seen.length+'</b> / '+total+'</span>';
   box.classList.remove('hidden');
 }
@@ -3843,7 +3852,27 @@ $('npCatChange').addEventListener('click', ()=>{ renderPick(); show('setup'); se
 $('resultBack').addEventListener('click', ()=>{ renderPick(); show('setup'); });
 $('redraw').addEventListener('click', ()=>{ renderPick(); track('haa_redraw',{cat:S.cat}); });
 
+// 「◯回目」。設定に戻ったときだけ出す（配信・オンライン。同じ部屋は上の「これまで」の行が兼ねる）
+function renderRoundRow(){
+  const r = document.body.classList.contains('stream') ? (S.gno||0) : 0, el = $('roundRow');
+  el.hidden = !r;
+  el.innerHTML = r ? '<span>'+'次は'+(r+1)+'回目'+'</span><button type="button" class="cnt-reset" data-w="round">1回目に戻す</button>' : '';
+}
+// 2026-12-24 回数を0に戻す：押しまちがい防止に2回押し。遊んだお題の記録（seen）は消さない＝同じお題が続かない
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('.cnt-reset') : null; if (!b) return;
+  if (!b.dataset.ask){
+    b.dataset.ask = Date.now(); var old = b.textContent; b.textContent = '本当に戻す？（もう一度押す）';
+    setTimeout(function(){ if (b.isConnected && b.dataset.ask){ delete b.dataset.ask; b.textContent = old; } }, 4000);
+    return;
+  }
+  if (Date.now() - b.dataset.ask < 400) return;   // ダブルタップでは消さない
+  S.gno = 0; renderRoundRow();
+  if (b.dataset.w === 'total'){ STATS.plays = 0; saveStats(); renderStats(); }
+  track('haa_count_reset', { where: b.dataset.w });
+});
 function show(name){
+  if (name === 'setup') renderRoundRow();
   const changed = S.step !== name, prev = S.step;
   S.step = name;
   // 2026-12-03 どこでやめているかを測る（演じる・投票に進んだ数と、途中で設定に戻った数）
