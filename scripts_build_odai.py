@@ -17,7 +17,7 @@ except OSError:
 SITE = 'https://haa.kkpwebninja.com'
 GA, PUB = 'G-2LM85GJN0L', 'ca-pub-1298304917726270'
 # 公開日と更新日。更新日は中身（お題・本文）を変えた日に手で進める。再生成しただけでは進めない
-PUBLISHED, UPDATED = '2026-09-05', '2026-10-17'
+PUBLISHED, UPDATED = '2026-09-05', '2026-12-23'
 
 src = open(os.path.join(ROOT, 'data.js'), encoding='utf-8').read()
 
@@ -91,6 +91,13 @@ _n = len(blocks)
 for _i in sorted({round(_n / 4), round(_n / 2), round(_n * 3 / 4)}, reverse=True):
     blocks.insert(_i, MID_AD)
 blocks.append(MID_AD_JS)
+# 2026-12-23 楽天の商品をカテゴリの切れ目に（scripts_goods.py）。どれも AdSense とは1カテゴリ以上あける
+import scripts_goods as G
+def after(cid, add):
+    k = next(i for i, b in enumerate(blocks) if b.startswith(f'<section class="cat" id="{cid}">'))
+    if 'ad-mid' in blocks[k+1]: raise SystemExit(f'[NG] {cid} のあとは広告の枠です')
+    blocks.insert(k+1, add)
+for _cid, _place in G.AFTER.items(): after(_cid, '\n' + G.row(_place) + '\n')
 
 FAQ = [
  ('お題は自由に使えますか？',
@@ -200,7 +207,7 @@ h2{{font-size:20px;line-height:1.5;margin:0 0 .5rem;padding-left:.6rem;border-le
 .w{{margin:0 0 1.2rem}}
 .w h3{{margin:0 0 .3rem;font-size:1.1rem;line-height:1.5;background:var(--cream);padding:.25rem .6rem}}
 .w h3 .pw{{float:right;font-size:.875rem;font-weight:700;color:#b3541a;text-decoration:none;padding:.15rem .55rem;border:1px solid var(--orange);border-radius:6px;background:#fff;margin:.1rem 0 0 .6rem}}
-.w ol{{margin:0;padding-left:2rem}}
+.w ol{{margin:0;padding-left:2rem;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:1.9rem;word-break:auto-phrase}}
 .play{{margin:.4rem 0 0}}
 .play .btn{{display:inline-block;font-size:.95rem;color:#b3541a;text-decoration:none;font-weight:700;
   background:var(--cream);border:1px solid var(--orange);border-radius:6px;padding:.3rem .9rem}}
@@ -281,7 +288,7 @@ TAIL = f'''<div class="ad-slot">
 <script>
 (function(){{ try {{ (adsbygoogle = window.adsbygoogle || []).push({{}}); }} catch(e) {{}} }})();
 </script>
-<script>document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[data-ga]');if(!a)return;try{{if(typeof gtag==='function')gtag('event','haa_odai_link',{{to:a.dataset.ga}});}}catch(_){{}}}});</script>
+<script>document.addEventListener('click',function(e){{var p=e.target.closest&&e.target.closest('a.pw,a.cta');if(p){{try{{if(typeof gtag==='function')gtag('event','haa_odai_play',{{kind:p.classList.contains('cta')?'cta':'word',transport_type:'beacon'}});}}catch(_){{}}}}}});document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[data-ga]');if(!a)return;try{{if(typeof gtag==='function')gtag('event','haa_odai_link',{{to:a.dataset.ga}});}}catch(_){{}}}});</script>
 <script src="/af-track.js" defer></script>
 </body>
 </html>
@@ -310,20 +317,7 @@ OFFICIAL_BLOCK = f'''<section class="sec kousiki" id="koushiki">
 </ul>
 </section>'''
 
-MAIN_ODAI = f'''<h1>はぁって言うゲーム風のオリジナルお題一覧<span class="c">【全{N_WORD}お題・{N_ACT}通り】声と表情で演じる・非公式</span></h1>
-<p class="upd">更新日 <time datetime="{UPDATED}">{UPDATED}</time></p>
-<p class="lead">『はぁって言うゲーム』のように、同じ一言をそれぞれ違う気持ちで演じ分けて当て合う遊びのお題です。
-1つのお題につき8通りのシチュエーションを用意しています。
-お題はすべて当サイトのオリジナルで、市販のカードのお題は含みません（非公式のページです）。</p>
-
-<a class="cta" href="{SITE}/">このお題でいますぐ遊ぶ（無料・登録不要）</a>
-
-<nav class="toc" aria-label="カテゴリ目次">{toc}</nav>
-<p class="season">忘年会・クリスマス・お正月に使うなら：<a href="/odai/nenmatsu/">年末年始のお題（場面別・{N_SEASON}お題）</a></p>
-
-{OFFICIAL_BLOCK}
-
-<section class="sec" id="class">
+CLASS_BLOCK = f'''<section class="sec" id="class">
 <h2>学級レク・授業で使うとき</h2>
 <ol>
 <li>3〜8人の班に分かれ、班ごとにスマホかタブレットを1台用意して<a href="{SITE}/">ツール</a>を開きます。配役の配布から投票・得点まで端末がやるので、カードやチップの準備は要りません。</li>
@@ -332,7 +326,20 @@ MAIN_ODAI = f'''<h1>はぁって言うゲーム風のオリジナルお題一覧
 <li>端末が教室に1台だけのときは、この一覧をスクリーンに映し、演じる人にだけ番号を伝えて、見ている全員が何番かを当てる形でも進められます。</li>
 </ol>
 <p>お題は紙やカードに書き写して使ってかまいません。</p>
-</section>
+</section>'''
+# 2026-12-23 開いて最初の画面にお題を出すため、説明の2節はお題の間へ移した（前は最初のお題まで2,447px・3画面あった）
+_t = next(i for i, b in enumerate(blocks) if b.startswith('<section class="cat" id="aisatsu">')); blocks.insert(_t, OFFICIAL_BLOCK)
+_t = next(i for i, b in enumerate(blocks) if b.startswith('<section class="cat" id="gakkou">')); blocks.insert(_t, CLASS_BLOCK)
+
+MAIN_ODAI = f'''<h1>はぁって言うゲーム風のオリジナルお題一覧<span class="c">【全{N_WORD}お題・{N_ACT}通り】声と表情で演じる・非公式</span></h1>
+<p class="upd">更新日 <time datetime="{UPDATED}">{UPDATED}</time></p>
+<p class="lead">『はぁって言うゲーム』のように、同じ一言を8通りの気持ちで演じ分けて当て合うお題です。すべて当サイトのオリジナルで、市販のカードのお題は含みません。</p>
+
+<a class="cta" href="{SITE}/">このお題でいますぐ遊ぶ（無料・登録不要）</a>
+
+<nav class="toc" aria-label="カテゴリ目次">{toc}</nav>
+<p class="season">忘年会・クリスマス・お正月に使うなら：<a href="/odai/nenmatsu/">年末年始のお題（場面別・{N_SEASON}お題）</a>
+<br>ほかに：<a href="#koushiki" data-ga="top_koushiki">公式の「夜の」「青春の」「2」を探している人へ</a>・<a href="#class" data-ga="top_class">学級レクで使う</a></p>
 
 {''.join(blocks)}
 
@@ -353,7 +360,7 @@ MAIN_ODAI = f'''<h1>はぁって言うゲーム風のオリジナルお題一覧
 
 '''
 
-out = page_head(TITLE, DESC, '/odai/', '<script type="application/ld+json">' + page_ld + '</script>\n<script type="application/ld+json">' + faq_ld + '</script>') + MAIN_ODAI + TAIL
+out = page_head(TITLE, DESC, '/odai/', G.CSS_LINK +  '<script type="application/ld+json">' + page_ld + '</script>\n<script type="application/ld+json">' + faq_ld + '</script>') + MAIN_ODAI + TAIL
 # D4: 筆（h1・h2）と太字（遊ぶボタン）で描く字だけを Google Fonts の text= で読む。見出しやボタンの文言を変えても作り直せば追従する
 def d4_fonts(html):
     import urllib.parse
