@@ -355,6 +355,27 @@ body.stream .np-h{font-size:1.2rem}body.stream .np-link{font-size:1.05rem}
 .deal-cell{display:flex;flex-direction:column;gap:.3rem}
 .deal-link{background:#fff;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.875rem;color:var(--muted);padding:.3rem 0;min-height:32px;cursor:pointer}
 .deal-remote{margin-top:.6rem}
+/* 2026-12-23 案A：渡す相手を1人ずつ／演じる画面を1画面に（配信モードは変えない） */
+#step-deal.passing>h2,#step-deal.passing #dealGrid,#step-deal.passing .deal-remote,#step-deal.passing #joinBox{display:none!important}
+#step-deal.passing>.hint{display:none}
+.pass-lead{margin:0 0 .8rem}
+.pass-box{text-align:center;padding:.4rem 0 .8rem}
+.pass-box h2{justify-content:center;margin:0 0 .7rem}
+.pass-dots{display:flex;justify-content:center;gap:8px;margin:.2rem 0 .8rem}
+.pass-dots i{width:12px;height:12px;border:2px solid #1f1a17;border-radius:50%}.pass-dots i.on{background:#1f1a17}
+.pass-card{width:112px;height:148px;margin:0 auto .8rem;border:3px solid #1f1a17;border-radius:14px;box-shadow:4px 4px 0 #1f1a17;background:var(--pc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.45);padding:4px;overflow-wrap:anywhere;line-height:1.25}
+.pass-card b{font-size:2.4rem;line-height:1.1}
+.pass-to{font-size:1.4rem;font-weight:900;margin:0 0 .3rem;line-height:1.4;overflow-wrap:anywhere}
+.pass-how{margin:0;line-height:1.7}
+.role-again{display:block;margin:.6rem auto 0;min-height:44px}
+body.stream .role-again,body.gmode .role-again{display:none!important}
+body:not(.stream) #performList .turn-next{display:none}
+@media(max-width:1023px){
+  body:not(.stream):not(.gmode) #performList .turn-row{display:none}
+  body.turns:not(.stream):not(.gmode) .perf-hint,body.turns:not(.stream):not(.gmode) #performStage .st-who{display:none}
+}
+body.turning:not(.stream) #revealHint,body.turning:not(.stream) #dock[data-step=perform] #toVote,body.turning:not(.stream) #dock[data-step=perform] #toReveal{display:none}
+#step-deal.passing .deal-remote-btn{display:block;width:100%;min-height:48px;margin:.7rem 0 0;border:1.5px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
 .deal-card{aspect-ratio:3/4;border-radius:14px;border:1.5px solid rgba(255,255,255,.9);
   background:url('/kit/img/paper.webp') 0 0/128px 128px repeat,
     linear-gradient(145deg,rgba(255,255,255,.28),transparent 38%,rgba(0,0,0,.10)),
@@ -739,6 +760,7 @@ header p a{display:inline-block;padding:10px 6px}
 #dock>button{display:none;margin:0;width:100%;min-height:52px;border-radius:8px;box-shadow:none;font-size:1.02rem}
 #dock>button.btn-sub{min-height:44px;font-size:.92rem}
 #dock[data-step=setup] #startGame,#dock[data-step=deal] #toPerform:not(:disabled),
+#dock[data-step=deal] #passGo:not([hidden]),body.turning:not(.stream) #dock[data-step=perform] #perfNext,
 #dock[data-step=perform] #toVote,#dock[data-step=perform] #toReveal,
 #dock[data-step=vote] #voteSkip,#dock[data-step=result] #newGame{display:block}
 /* 1人のときは投票がない（視聴者やまわりの人が当てる） */
@@ -756,6 +778,9 @@ body.stream .result-line{display:none!important}
 .season-line a{color:var(--orange-d);text-decoration:underline;display:inline-block;min-height:28px}
 body.stream .season-line{display:none!important}
 #postOnly .ad-slot{margin-top:24px}
+#resAd{margin:16px 0 20px}
+body:not(.at-result) #resAd,body.stream #resAd,body.veiling #resAd,body.gmode #resAd{display:none!important}
+@media(max-width:340px){#resAd{margin-left:-14px;margin-right:-14px}}
 .deal-card::before,.deal-card.done::after{white-space:nowrap}
 @media(max-width:340px){#postOnly .ad-slot{margin-left:-14px;margin-right:-14px}}
 @media(min-width:768px){main{min-height:0}#dock{position:static;margin:0 0 12px;background:none;border:0;padding:0}#dock>button{max-width:420px;margin:0 auto}}
@@ -1863,6 +1888,8 @@ body.stream .rec-link-row{display:none}
   <p class="hint">Everyone says the same "<b id="dealWord"></b>".<br>Only the feeling differs. Keep yours secret!</p>
   <!-- 配信モードだけ：配る場面を配信に映したとき、視聴者にも「いま何をしているか」が分かるように（名前と確認の印だけ。だれがどの気持ちかは出さない） -->
   <div class="deal-scroll" id="dealScroll" hidden aria-live="polite"></div>
+  <!-- 2026-12-23 ふだんのモード：渡す相手を1人ずつ大きく出す（案A）。押すのは下の #passGo。離れた人に送るときは下の札の一覧に切り替わる -->
+  <div class="pass-box" id="passBox" hidden aria-live="polite"></div>
   <div class="deal-grid" id="dealGrid"></div>
   <button type="button" class="deal-remote-btn" id="dealRemoteBtn" aria-expanded="false">Send to someone far away (link / QR)</button>
   <div class="join-box" id="joinBox" hidden></div>
@@ -1870,6 +1897,7 @@ body.stream .rec-link-row{display:none}
   <details class="k-fold join-menu" id="joinMenu" hidden><summary id="joinSum"></summary></details>
   <p class="sent-hint" id="sentHint" hidden>送った人に「見た？」と声で確かめてね</p>
   <p class="hint deal-remote">離れた人には、カードの下の「◯◯さんに送る」で送ります（その人にだけ気持ちが出ます）<span class="normal-txt">。同じ部屋なら「QRで渡す」</span><span class="stream-txt">。<b>カードを押すと小窓にQRが出ます。自分の役は「どんな気持ちで言うか見る」で</b>（小窓は配信に映りません）</span></p>
+  <button type="button" class="btn-primary" id="passGo" hidden></button>
   <button class="btn-sub" id="toPerform" disabled>Everyone has looked → perform</button>
   <button class="btn-sub" id="dealBack">↺ Back to setup</button>
 </section>
@@ -1887,6 +1915,8 @@ body.stream .rec-link-row{display:none}
   </div>
   <!-- 配信モード：回答コードで届いた人（名前と受付の印だけ。答えは答え合わせまで出さない） -->
   <div class="rc-strip" id="rcStrip" hidden aria-live="polite"></div>
+  <button type="button" class="np-link role-again" id="roleAgain">Forgot your role? See it again</button>
+  <button type="button" class="btn-primary" id="perfNext"></button>
   <button class="btn-primary" id="toVote">Everyone has performed → vote</button>
   <button class="btn-sub" id="toReveal">Skip voting — just reveal</button>
   <p class="hint" id="revealHint">Guess out loud first. Handy for big groups or young kids</p>
@@ -1925,6 +1955,15 @@ body.stream .rec-link-row{display:none}
     <div class="res-main">
       <div id="resultBody"></div>
       <p class="cta-comment" id="ctaComment"></p>
+      <!-- 2026-12-17 結果のAdvertisementを答えのすぐ下へ（ユーザー承認）。以前は #postOnly の中（スマホで y=2,018・3画面目）で、
+           「Play again」が下に固定されているので下まで見る人が少なかった。遊ぶ最中・配信・参加者画面・発表の前は出さない（CSS） -->
+      <div class="ad-slot" id="resAd">
+        <div class="ad-label">Advertisement</div>
+        <ins class="adsbygoogle" style="display:block"
+             data-ad-client="ca-pub-1298304917726270"
+             data-ad-slot="2937937957"
+             data-ad-format="rectangle" data-full-width-responsive="false"></ins>
+      </div>
       <img class="win-pic" src="/img/shiba-win.webp" width="260" height="313" alt="Shiba ninja" loading="lazy" decoding="async">
     </div>
     <div class="res-side">
@@ -1956,14 +1995,11 @@ body.stream .rec-link-row{display:none}
 <div class="post-only" id="postOnly">
   <!-- 2026-11-26 年末年始（11/15〜1/10）だけ、砦の読み物へ1行。#postOnly ごと配信モードでは出ない（下の kkpResultLine） -->
   <p class="result-line" id="resultLine" hidden><a href="https://kkpwebninja.com/blog/party/nenmatsu-game" target="_blank" rel="noopener">忘年会で盛り上がるゲーム5つ →</a></p>
-  <div class="ad-slot">
-    <div class="ad-label">Advertisement</div>
-    <ins class="adsbygoogle" style="display:block"
-         data-ad-client="ca-pub-1298304917726270"
-         data-ad-slot="2937937957"
-         data-ad-format="rectangle" data-full-width-responsive="false"></ins>
   </div>
+      </div>
+    </div>
   </div>
+</div>
 
 
 <details class="block">
@@ -2480,7 +2516,7 @@ function startGame(){
   if (S.k >= S.players){ S.act = Array.from({length:S.k},(_,i)=>i); S.rot = 0; }
   else { S.act = Array.from({length:S.k},(_,j)=>(S.rot+j)%S.players); S.rot = (S.rot+S.k)%S.players; }
   S.assign = idx.slice(0, S.k);
-  S.seen = new Array(S.k).fill(false);
+  S.seen = new Array(S.k).fill(false); S.recheck = false;
   S.order = Array.from({length:S.k},(_,i)=>i);
   for (let i=S.order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [S.order[i],S.order[j]]=[S.order[j],S.order[i]]; }
   S.votes = {}; S.voteHist = [];
@@ -2570,9 +2606,34 @@ function renderDeal(){
   const seenN = S.seen.filter(Boolean).length;
   $('dockMsg').textContent = 'Tap the cards in turn (seen '+seenN+' / '+S.k+')';
   $('dockMsg').hidden = seenN >= S.k;
+  renderPass();
   renderDealScroll();
   if (S.step === 'deal') pushView();
 }
+// ===== 2026-12-23 役を見る：渡す相手を1人ずつ大きく出す（ふだんのモードだけ）=====
+// 役を見る所で始めた人の3割がやめていた（12/9〜22）。自分の札を探さなくてよいように、次の人の名前とボタンを1つだけ出す。
+// 離れた人に送る・QRで渡すとき（remote-open／送った人がいる）と、あとから見直すとき（S.recheck）は、いままでの札の一覧を使う
+function passOn(){ return !document.body.classList.contains('stream') && !document.body.classList.contains('gmode') && !S.sentAny && !S.recheck && !$('step-deal').classList.contains('remote-open'); }
+let PASS_T = 0;
+function renderPass(){
+  const box = $('passBox'), go = $('passGo'), sd = $('step-deal');
+  const i = (S.seen||[]).findIndex(v=>!v), on = passOn() && i >= 0;
+  sd.classList.toggle('passing', on);
+  box.hidden = go.hidden = !on;
+  if (!on) return;
+  const p = S.act[i], nm = pName(p);
+  box.innerHTML = '<h2><span class="step-label">STEP 3</span>Pass the phone around</h2>'
+    + (i === 0 && S.players > 1 ? '<p class="pass-how pass-lead">Everyone says “<b>'+esc(S.theme.word)+'</b>”.<br>Each of you gets a different feeling</p>' : '')
+    + (S.k > 1 ? '<div class="pass-dots" role="img" aria-label="'+(i+1)+' / '+S.k+'">'+S.seen.map((v,n)=>'<i class="'+(n <= i ? 'on' : '')+'"></i>').join('')+'</div>' : '')
+    + '<div class="pass-card" style="--pc:'+COLORS[p%COLORS.length].bg+'"><b>'+(p+1)+'</b>'+esc(nm)+'</div>'
+    + '<p class="pass-to">'+(S.players === 1 ? 'Your role' : 'Pass the phone to '+esc(nm))+'</p>'
+    + '<p class="pass-how">Keep the screen to yourself,<br>then tap the button below</p>';
+  go.textContent = S.players === 1 || nm.length > 9 ? 'See my role' : 'I\'m '+nm+' — show my role';
+  $('dockMsg').hidden = true;
+  // 前の人の連打で次の人の役が開かないように、出た直後は押せない
+  go.disabled = true; clearTimeout(PASS_T); PASS_T = setTimeout(()=>{ go.disabled = false; }, 600);
+}
+$('passGo').addEventListener('click', ()=>{ const i = S.seen.findIndex(v=>!v); if (i >= 0) openReveal(i); });
 // ===== 配信モード：参加リンクの1行（2026-10-20 案C）=====
 // 離れた人がいる回だけ出す。決め方：配信しない（オンライン飲み会・リモート交流）／演じる人に「送る」を使った（QRで渡したのは同じ部屋かもしれないので数えない）
 // ／参加リンクを送った・回答コードが届いた（回答コードの貼る欄を出す条件 rcRemote と同じ）／この画面で前の回までに離れた人がいた
@@ -2650,7 +2711,7 @@ function updateNow(){
 function syncDock(name){
   const dock = $('dock'); if (!dock || document.body.classList.contains('gmode')) return;
   if (!dock.dataset.ready){
-    ['startGame','toPerform','toVote','toReveal','handBtn','openVotes','voteSkip','newGame','judgeBtn','vopenBack'].forEach(id=>{ const b=$(id); if (b) dock.appendChild(b); });
+    ['startGame','passGo','toPerform','perfNext','toVote','toReveal','handBtn','openVotes','voteSkip','newGame','judgeBtn','vopenBack'].forEach(id=>{ const b=$(id); if (b) dock.appendChild(b); });
     dock.dataset.ready = '1';
   }
   dock.dataset.step = name;
@@ -2866,6 +2927,7 @@ function openReveal(i){
     $('dockMsg').textContent = '小窓が開けませんでした（ポップアップを許可すると開きます）。気持ちは「どんな気持ちで言うか見る」で出ます';
     renderDeal();
   }
+  $('revealClose').textContent = passOn() && !S.seen.some((v,n)=>!v && n !== i) ? 'Got it — let\'s start' : 'Got it — next player';
   $('reveal').classList.add('show');
   $('reveal').dataset.i = i;
   sfx('flip');
@@ -2885,17 +2947,26 @@ $('revealClose').addEventListener('click', ()=>{
     if (document.body.classList.contains('gmode')) { $('gMyCard').hidden = !G.cur || !G.cur.a; window.scrollTo(0,0); }
     return;
   }
-  const i = +$('reveal').dataset.i;
+  const i = +$('reveal').dataset.i, pass = passOn();
+  // 1人目が役を見終わった数。ここにも来ない人は、見るだけで閉じた人（どこでやめたかを分けて読むため）
+  if (!S.seen.some(Boolean)) track('haa_deal_first', {players:S.players});
   S.seen[i] = true;
   if (S.dealNow === i) S.dealNow = -1;
   $('reveal').classList.remove('show');
   sfx('close');
   renderDeal();
+  // 1人ずつ渡したときは、最後の人が見終わったらそのまま演じる画面へ
+  if (pass && S.seen.every(Boolean)){ renderPerform(); show('perform'); }
 });
 
 $('toPerform').addEventListener('click', ()=>{
-  renderPerform(); show('perform');
+  const again = S.recheck, turn = S.turn;
+  renderPerform();
+  if (again && S.k > 1){ S.turn = turn; renderTurn(); }   // 見直しから戻ったときは、演じていた人の続きから
+  show('perform'); S.recheck = false;
 });
+// 役を忘れた人：札の一覧に戻って自分の札をもう一度開く
+$('roleAgain').addEventListener('click', ()=>{ S.recheck = true; renderDeal(); show('deal'); });
 // 配ったあとに戻ると、この回の役が消える。押しまちがいに備えて2回目で戻る（ワンクッション・kit の KKit.twice）
 KKit.twice($('dealBack'), { text:'この回の役が消えます。もう一度押すと戻ります', ok:()=>show('setup') });
 // 2度押しの「連打の2回目は数えない」（400ms）・出た直後は効かない・画面が切り替わった直後は効かない（armGuard → KKit.twice.block）は kit の KKit.twice（2026-10-22 第4波）
@@ -2971,6 +3042,7 @@ function renderPerform(){
   S.vf = vfOn(); document.body.classList.toggle('vflow', S.vf);
   if (S.vf){ document.body.classList.remove('perform-eq'); vfDock(); }
   const w = $('performList'); w.innerHTML='';
+  document.body.classList.toggle('turns', S.k > 1); document.body.classList.remove('turning'); tv.disabled = false;
   if (S.k === 1) return;
   // 2026-11-11 いまの番を1人ずつ大きく出し、「次の人」で進める（最後の人のあとは下の「投票へ」）。一覧はそのまま下に残す
   S.turn = 0;
@@ -2995,9 +3067,18 @@ function renderTurn(){
             : '<button type="button" class="btn-sub turn-next" id="turnNext">Next: '+nm(n+1)+'</button>')
     + (n > 0 ? '<button type="button" class="turn-back" id="turnBack">↶ Back one</button>' : '');
   $('performList').querySelectorAll('.turn-row').forEach((r,k)=>{ r.classList.toggle('cur', k === n); r.classList.toggle('done', k < n); });
+  // 2026-12-23 ふだんのモード：「次の人」は下の固定ボタンに。最後の人になってから「投票へ」を出す（はじめから出すと、途中で押してしまう）
+  if (!document.body.classList.contains('stream')){
+    const was = document.body.classList.contains('turning');
+    document.body.classList.toggle('turning', !last);
+    if (!last) { const nx1 = pName(S.act[S.order[n+1]]); $('perfNext').textContent = (nx1.length > 9 ? '' : 'Done → ')+'Next: '+nx1; }
+    // 同じ場所のボタンが入れ替わるので、連打で投票へ進まないように少し待つ
+    const tv = $('toVote'); if (last && was){ tv.disabled = true; setTimeout(()=>{ tv.disabled = false; }, 700); }
+  }
   const nx = $('turnNext'); if (nx) nx.addEventListener('click', ()=>{ S.turn = n+1; renderTurn(); sfx('tap'); });
   const bk = $('turnBack'); if (bk) bk.addEventListener('click', ()=>{ S.turn = n-1; renderTurn(); sfx('tap'); });
 }
+$('perfNext').addEventListener('click', ()=>{ if ((S.turn||0) >= S.k-1) return; S.turn = (S.turn||0)+1; renderTurn(); sfx('tap'); });
 $('toVote').addEventListener('click', ()=>{ S.voter=0; S.target=-1; nextVote(); show('vote'); });
 // 投票は人数×(人数−1)回スマホを回す（6人で30回）。そこで止まる人が多いので、口で当て合って答えだけ見る道を用意する
 // 配信モードでは2回押し（1回目で「もう一度押すと答えが出ます」）。演じる前に答えが出ると、その回が遊べなくなる（2026-10-19）
@@ -3395,7 +3476,7 @@ function resultAdSeen(){
   const r = _raWait; if (!r) return;
   _raWait = null;
   if (_raIO){ _raIO.disconnect(); _raIO = null; }
-  let slot = document.querySelector('#postOnly .ad-slot ins'); if (!slot) return;
+  let slot = document.querySelector('#resAd ins'); if (!slot) return;
   const now = Date.now();
   if (_raLast && now - _raLast < RESULT_AD_MIN_GAP){ track('haa_result_ad_show',{round:r,reload:'skip'}); return; }
   if (slot.hasAttribute('data-adsbygoogle-status')){ const f = _raTpl.cloneNode(false); slot.replaceWith(f); slot = f; }
@@ -3410,7 +3491,7 @@ function pushResultAd(){
   _raKey = key;
   // 2026-11-24 ホーム画面に追加（ユーザー承認③A）：1回目の答え合わせのあとにだけ出す。閉じたら二度と出さない（配信・参加者画面では出さない＝上で戻る）
   try { const ib = document.getElementById('haaInstall'); if (ib && window.KKit && KKit.install){ if (typeof setDockH === 'function') setDockH(); KKit.install(ib, { key:'haa_install_dismissed' }); KKit.installReady(); } } catch(e){}
-  const ad = document.querySelector('#postOnly .ad-slot'); const slot = ad && ad.querySelector('ins'); if (!slot) return;
+  const ad = document.querySelector('#resAd'); const slot = ad && ad.querySelector('ins'); if (!slot) return;
   if (!_raTpl && !slot.hasAttribute('data-adsbygoogle-status')) _raTpl = slot.cloneNode(false);   // 未使用の状態を控えておく
   if (!_raTpl) return;
   resultAdStopWaiting();
@@ -3524,8 +3605,13 @@ $('resultBack').addEventListener('click', ()=>{ renderPick(); show('setup'); });
 $('redraw').addEventListener('click', ()=>{ renderPick(); track('haa_redraw',{cat:S.cat}); });
 
 function show(name){
-  const changed = S.step !== name;
+  const changed = S.step !== name, prev = S.step;
   S.step = name;
+  // 2026-12-03 どこでやめているかを測る（演じる・投票に進んだ数と、途中で設定に戻った数）
+  if (changed && typeof RESUMING !== 'undefined' && !RESUMING){
+    if ((name === 'perform' && !S.recheck) || name === 'vote') track('haa_step_'+name, {players:S.players});
+    else if (name === 'setup' && (prev === 'deal' || prev === 'perform' || prev === 'vote')) track('haa_quit', {from:prev, players:S.players});
+  }
   if (changed) armGuard();
   ['setup','deal','perform','vote','result'].forEach(s=>{
     const el = $('step-'+s); if (el) el.classList.toggle('hidden', s!==name);
@@ -4512,6 +4598,7 @@ $('gViewOpen').addEventListener('click', ()=>{
 if (Q.get('cat') && THEMES[Q.get('cat')]) S.cat = Q.get('cat');
 renderCats();
 renderPick(Q.get('word') || '');
+if (Q.get('word')) track('haa_from_odai', {word:Q.get('word'), cat:Q.get('cat')||''});
 // 配信モードは前回の人数で始める（配信中に読み直しても4人に戻らない）。ふだんは4人から
 { let np = 4; if (document.body.classList.contains('stream')){ try { const v = +localStorage.getItem('haa-players'); if (v >= 1 && v <= 8) np = v; } catch(e){} } setPlayers(np); }
 if (Q.get('cat')) { try { history.replaceState(null, '', location.pathname + (Q.get('mode')==='stream' ? '?mode=stream' : '')); } catch(e){} }
@@ -4555,8 +4642,8 @@ function voteSideRender(){
 const KB_FINE = !!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches);
 const KB_TXT = {
   setup:'Keyboard: <kbd>Enter</kbd> start',
-  deal:'Keyboard: <kbd>1</kbd>–<kbd>8</kbd> open that card · <kbd>Enter</kbd> close / go to perform',
-  perform:'Keyboard: <kbd>→</kbd> next player · <kbd>←</kbd> back · <kbd>Enter</kbd> vote',
+  deal:'Keyboard: <kbd>Enter</kbd> see role / close',
+  perform:'Keyboard: <kbd>→</kbd> next player · <kbd>←</kbd> back · <kbd>Enter</kbd> next / vote',
   vote:'Keyboard: <kbd>1</kbd>–<kbd>8</kbd> vote for that number · <kbd>Backspace</kbd> undo',
   result:'Keyboard: <kbd>Enter</kbd> reveal / play again'
 };
@@ -4582,17 +4669,17 @@ document.addEventListener('keydown', e=>{
   // ボタンにフォーカスがあるときの Enter・スペースは、そのボタンに任せる
   if ((e.key === 'Enter' || e.key === ' ') && t && t.tagName === 'BUTTON') return;
   const d = /^[1-8]$/.test(e.key) ? +e.key : 0, st = S.step || 'setup';
-  if (st === 'deal' && d){
+  if (st === 'deal' && d && !$('step-deal').classList.contains('passing')){
     const cs = [].slice.call(document.querySelectorAll('#dealGrid .deal-card'));
     go(cs.filter(c=>{ const n = c.querySelector('.n'); return n && n.textContent === String(d); })[0] || cs[d-1]);
     return;
   }
   if (st === 'vote' && d){ if (!$('voteList').hidden) go($('voteList').querySelectorAll('.vote-item')[d-1]); return; }
   if (st === 'vote' && e.key === 'Backspace'){ go($('voteUndo')); return; }
-  if (st === 'perform' && e.key === 'ArrowRight'){ go($('turnNext')); return; }
+  if (st === 'perform' && e.key === 'ArrowRight'){ go($('perfNext')); return; }
   if (st === 'perform' && e.key === 'ArrowLeft'){ go($('turnBack')); return; }
   if (e.key === 'Enter'){
-    const ids = {setup:['startGame'], deal:['toPerform'], perform:['toVote','toReveal'], result:['unveil','newGame']}[st] || [];
+    const ids = {setup:['startGame'], deal:['passGo','toPerform'], perform:['perfNext','toVote','toReveal'], result:['unveil','newGame']}[st] || [];
     for (const id of ids){ if (go($(id))) return; }
   }
 });
@@ -4601,11 +4688,12 @@ if ($('dealRemoteBtn')) $('dealRemoteBtn').addEventListener('click', ()=>{
   const d = $('step-deal'), on = !d.classList.contains('remote-open');
   d.classList.toggle('remote-open', on); $('dealRemoteBtn').setAttribute('aria-expanded', String(on));
   $('dealRemoteBtn').textContent = on ? 'Close' : 'Send to someone far away (link / QR)';
+  if (S.act) renderDeal();
   sfx('tap'); track('haa_deal_remote', {open:on});
 });
 // 結果の下のAdvertisementが画面に入っている間は「ホーム画面に追加」の帯を隠す（帯がAdvertisementにかぶっていた）
 (function(){
-  const ad = document.querySelector('#postOnly .ad-slot');
+  const ad = document.querySelector('#resAd');
   if (!ad || !('IntersectionObserver' in window)) return;
   new IntersectionObserver(es=>es.forEach(en=>document.body.classList.toggle('ad-in-view', en.isIntersecting))).observe(ad);
 })();
@@ -4772,6 +4860,5 @@ kkpResultLine();
   $('hrNext').addEventListener('click', function(){ finOff(); startPeek(true); });
 })();
 </script>
-<script src="/af-track.js" defer></script>
 </body>
 </html>

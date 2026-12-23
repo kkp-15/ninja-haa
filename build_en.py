@@ -338,8 +338,8 @@ T2 = [
  ('<span class="t">音なし</span>', '<span class="t">Sound off</span>'),
  ("b.querySelector('.t').textContent = SND_ON ? '音あり' : '音なし';", "b.querySelector('.t').textContent = SND_ON ? 'Sound on' : 'Sound off';"),
  ("setup:'キーボード: <kbd>Enter</kbd> 始める',", "setup:'Keyboard: <kbd>Enter</kbd> start',"),
- ("deal:'キーボード: <kbd>1</kbd>〜<kbd>8</kbd> その番号のカードを開く・<kbd>Enter</kbd> 閉じる／演じるへ',", "deal:'Keyboard: <kbd>1</kbd>–<kbd>8</kbd> open that card · <kbd>Enter</kbd> close / go to perform',"),
- ("perform:'キーボード: <kbd>→</kbd> 次の人・<kbd>←</kbd> 前の人・<kbd>Enter</kbd> 投票へ',", "perform:'Keyboard: <kbd>→</kbd> next player · <kbd>←</kbd> back · <kbd>Enter</kbd> vote',"),
+ ("deal:'キーボード: <kbd>Enter</kbd> 役を見る／閉じる',", "deal:'Keyboard: <kbd>Enter</kbd> see role / close',"),
+ ("perform:'キーボード: <kbd>→</kbd> 次の人・<kbd>←</kbd> 前の人・<kbd>Enter</kbd> 次の人・投票へ',", "perform:'Keyboard: <kbd>→</kbd> next player · <kbd>←</kbd> back · <kbd>Enter</kbd> next / vote',"),
  ("vote:'キーボード: <kbd>1</kbd>〜<kbd>8</kbd> その番号に投票・<kbd>Backspace</kbd> 1つ前をやり直す',", "vote:'Keyboard: <kbd>1</kbd>–<kbd>8</kbd> vote for that number · <kbd>Backspace</kbd> undo',"),
  # 「もう1回遊ぶ」は上の T で先に Play again になっている
  ("result:'キーボード: <kbd>Enter</kbd> 答えを見る／Play again'", "result:'Keyboard: <kbd>Enter</kbd> reveal / play again'"),
@@ -358,6 +358,15 @@ T2 = [
  ("'<span class=\"dr-ok\">○ 当たり '+ok+'票</span><span class=\"dr-ng\">× はずれ '+ng+'票</span>'", "'<span class=\"dr-ok\">○ Right '+ok+'</span><span class=\"dr-ng\">× Wrong '+ng+'</span>'"),
  ("alt=\"柴犬の忍者\"", "alt=\"Shiba ninja\""),
  ("STEP 3</span><span><span style=\"display:inline-block\">順番にタップして</span><span style=\"display:inline-block\">自分の役を見る</span></span></h2>", "STEP 3</span>Tap in turn to see your role</h2>"),
+ # 2026-12-23 案A（渡す相手を1人ずつ）
+ ("STEP 3</span>順番に自分の役を見る</h2>", "STEP 3</span>Pass the phone around</h2>"),
+ ("全員が「<b>'+esc(S.theme.word)+'</b>」を言います。<br>気持ちだけ、1人ずつ違います", "Everyone says “<b>'+esc(S.theme.word)+'</b>”.<br>Each of you gets a different feeling"),
+ ("(S.players === 1 ? 'あなたの役です' : esc(nm)+' さんに渡してね')", "(S.players === 1 ? 'Your role' : 'Pass the phone to '+esc(nm))"),
+ ("まわりに見えないように、<br>下のボタンを押してください", "Keep the screen to yourself,<br>then tap the button below"),
+ ("S.players === 1 || nm.length > 6 ? '役を見る' : nm+' です。役を見る'", "S.players === 1 || nm.length > 9 ? 'See my role' : 'I\\'m '+nm+' — show my role'"),
+ ("'覚えた！みんなで始める'", "'Got it — let\\'s start'"),
+ ("役を忘れた人は、もう一度見る", "Forgot your role? See it again"),
+ ("(nx1.length > 6 ? '' : '演じた → ')+'次は '+nx1+' さん'", "(nx1.length > 9 ? '' : 'Done → ')+'Next: '+nx1"),
 ]
 # 日本語版の文言が変わってペアが見つからないときは、止めずに飛ばして最後に一覧を出す
 # （その所は日本語のまま残る。英語版を日本語版に追いつかせるときに、この一覧を見てペアを直す）
