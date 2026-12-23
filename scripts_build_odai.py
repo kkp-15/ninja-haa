@@ -208,7 +208,7 @@ h2{{font-size:20px;line-height:1.5;margin:0 0 .5rem;padding-left:.6rem;border-le
 .w{{margin:0 0 1.2rem}}
 .w h3{{margin:0 0 .3rem;font-size:1.1rem;line-height:1.5;background:var(--cream);padding:.25rem .6rem}}
 .w h3 .pw{{float:right;font-size:.875rem;font-weight:700;color:#b3541a;text-decoration:none;padding:.15rem .55rem;border:1px solid var(--orange);border-radius:6px;background:#fff;margin:.1rem 0 0 .6rem}}
-.w ol{{margin:0;padding-left:2rem;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:1.9rem;word-break:auto-phrase}}
+.w ol{{margin:0;padding-left:2rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:1.9rem;word-break:auto-phrase;overflow-wrap:anywhere}}
 .play{{margin:.4rem 0 0}}
 .play .btn{{display:inline-block;font-size:.95rem;color:#b3541a;text-decoration:none;font-weight:700;
   background:var(--cream);border:1px solid var(--orange);border-radius:6px;padding:.3rem .9rem}}
