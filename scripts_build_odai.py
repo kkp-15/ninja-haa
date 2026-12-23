@@ -88,7 +88,8 @@ MID_AD_JS = '''<script>
 })();
 </script>'''
 _n = len(blocks)
-for _i in sorted({round(_n / 4), round(_n / 2), round(_n * 3 / 4)}, reverse=True):
+# 2026-12-23 ユーザー承認: 1枠目は「あいさつ」（2つ目のカテゴリ）のあと。前は「学校」のあと＝スマホで約22画面下だった
+for _i in sorted({2, round(_n / 2), round(_n * 3 / 4)}, reverse=True):
     blocks.insert(_i, MID_AD)
 blocks.append(MID_AD_JS)
 # 2026-12-23 楽天の商品をカテゴリの切れ目に（scripts_goods.py）。どれも AdSense とは1カテゴリ以上あける

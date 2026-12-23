@@ -47,7 +47,7 @@ ROWS = {
     'game': ('みんなが集まる日に、人気のゲーム機とソフト', GAME[0], GAME[1:]),
     'party': ('家族や友だちで遊べる、人気のカードとボードゲーム', None, PARTY),
 }
-# どのカテゴリのあとに置くか（AdSense は gakkou・kazoku・haishin のあとと末尾）
+# どのカテゴリのあとに置くか（AdSense は aisatsu・kazoku・haishin のあとと末尾）
 AFTER = {'teiban': 'series', 'shigoto': 'game', 'kodomo': 'party'}
 
 
