@@ -1676,7 +1676,7 @@ body.stream .rec-link-row{display:none}
 
 <header>
   <div class="hero">
-    <img class="hero-pic" src="/img/shiba-hero.webp" width="420" height="445" alt="Shiba ninja" loading="lazy" decoding="async">
+    <img class="hero-pic" src="/img/shiba-hero.webp?v=20261225" width="420" height="445" alt="Shiba ninja" loading="lazy" decoding="async">
     <div class="hero-t">
       <h1>Emotion Charades<span class="h1-sub">Say one line with a secret feeling</span></h1>
       <p>Everyone says the same line with a different feeling.<br>One phone runs the roles, votes and score. No app, no sign-up.</p>
@@ -1973,7 +1973,7 @@ body.stream .rec-link-row{display:none}
              data-ad-slot="2937937957"
              data-ad-format="rectangle" data-full-width-responsive="false"></ins>
       </div>
-      <img class="win-pic" src="/img/shiba-win.webp" width="260" height="313" alt="Shiba ninja" loading="lazy" decoding="async">
+      <img class="win-pic" src="/img/shiba-win.webp?v=20261225" width="260" height="313" alt="Shiba ninja" loading="lazy" decoding="async">
     </div>
     <div class="res-side">
       <!-- 2026-11-11 いちばん上手だった人を1タップで選ぶ（回数はこの端末だけ・haa-meien）。演じた人が2人以上の回だけ -->
@@ -2015,7 +2015,7 @@ body.stream .rec-link-row{display:none}
   <summary><h2>How to play (30 seconds)</h2></summary>
   <div>
     <!-- 挿し絵（2026-09-25・Codex制作・シリーズ共通の2人）。ルールどおり手は使わず、表情と声だけで演じている -->
-    <img class="howto-pic" src="/img/shiba-howto.webp" width="400" height="427" alt="Shiba ninja" loading="lazy" decoding="async">
+    <img class="howto-pic" src="/img/shiba-howto.webp?v=20261225" width="400" height="427" alt="Shiba ninja" loading="lazy" decoding="async">
     <p>1. Pick the number of players and a line. The lines are short — "Huh?", "Oh.", "Sure."</p>
     <p>2. Pass the phone around. Each player privately checks the <b>feeling</b> they were given. Everyone gets a different one.</p>
     <p>3. Take turns saying that one line. <b>No gestures</b> — voice and face only.</p>
@@ -3024,7 +3024,7 @@ function countUpScores(){
 function renderPerform(){
   const st = $('performStage');
   st.classList.remove('drop'); void st.offsetWidth; st.classList.add('drop'); sfx('drop');
-  st.innerHTML = '<img class="st-pic" src="/img/shiba-stage.webp" width="455" height="600" alt="Shiba ninja" decoding="async">'
+  st.innerHTML = '<img class="st-pic" src="/img/shiba-stage.webp?v=20261225" width="455" height="600" alt="Shiba ninja" decoding="async">'
     + '<div class="st-who">'+(S.k===1 ? esc(pLabel(S.act[0]))+', your turn' : S.k+' players take turns')+'</div>'
     + '<div class="st-word">\u201c'+esc(S.theme.word)+'\u201d</div>'
     + '<div class="st-sub">Voice and face only. Let them guess the feeling</div>'
