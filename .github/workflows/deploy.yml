@@ -20,3 +20,18 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.85.0"
           command: pages deploy . --project-name=ninja-haa --branch=main --commit-dirty=true
+
+      # Bing に「更新したよ」と伝える（IndexNow）。2026-12-25
+      # 鍵は公開前提のもの（誰でも見られるファイルとして置いている）。秘密ではない。
+      # 伝えるURLは sitemap.xml から読むので、ページを足したら sitemap.xml に入れるだけでよい。
+      - name: Bing に更新を知らせる（IndexNow）
+        continue-on-error: true   # 通知に失敗しても公開自体は成功扱いにする
+        run: |
+          python3 - <<'PY' > /tmp/indexnow.json
+          import json, re
+          urls = re.findall(r'<loc>\s*([^<\s]+)\s*</loc>', open('sitemap.xml', encoding='utf-8').read())
+          key = 'fe0d602a374aeec46c3140b702a24335'
+          print(json.dumps({'host': 'haa.kkpwebninja.com', 'key': key, 'keyLocation': f'https://haa.kkpwebninja.com/{key}.txt', 'urlList': urls}))
+          PY
+          curl -sS -X POST https://api.indexnow.org/IndexNow -H "Content-Type: application/json; charset=utf-8" \
+            -d @/tmp/indexnow.json -w "\nHTTP %{http_code}\n"
